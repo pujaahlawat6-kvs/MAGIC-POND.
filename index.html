@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b74c9">
+<link rel="manifest" href="manifest.json">
+<title>Magic Pond PWA</title>
+<style>
+body{font-family:Arial;margin:0;background:#eef7ff;text-align:center}
+header{background:#0b74c9;color:#fff;padding:12px}
+canvas{background:#bfefff;border-radius:50%;border:3px solid #0b74c9;margin:15px auto;display:block}
+button,input{padding:8px;margin:4px}
+</style>
+</head>
+<body>
+<header><h2>🌸 Magic Pond</h2></header>
+<p>Day <span id=d>1</span> | Lotuses <span id=l>1</span></p>
+<input id=s type=range min=1 max=30 value=1>
+<button id=p>▶</button><button id=r>↺</button>
+<canvas id=c width=320 height=320></canvas>
+<p id=m>Move the slider.</p>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+const ctx=c.getContext('2d');let day=1,t;
+const pts=[];for(let i=0;i<256;i++){let a=i*2.399963,r=Math.sqrt((i+1)/256)*140;pts.push([160+r*Math.cos(a),160+r*Math.sin(a)]);}
+function draw(){
+d.textContent=day;let n=2**(day-1);l.textContent=n.toLocaleString();
+ctx.clearRect(0,0,320,320);ctx.beginPath();ctx.arc(160,160,150,0,6.29);ctx.fillStyle='#bfefff';ctx.fill();
+let icons=Math.min(n,256);
+for(let i=0;i<icons;i++){let p=pts[i];ctx.fillStyle='green';ctx.beginPath();ctx.arc(p[0],p[1],4,0,6.29);ctx.fill();ctx.fillStyle='pink';ctx.beginPath();ctx.arc(p[0],p[1],1.8,0,6.29);ctx.fill();}
+m.textContent=day==29?'Half full today! Predict tomorrow.':day==30?'Full pond!':'Lotuses double every day.';
+}
+s.oninput=e=>{day=+e.target.value;draw();}
+p.onclick=()=>{clearInterval(t);t=setInterval(()=>{if(day<30){day++;s.value=day;draw()}else clearInterval(t);},700);}
+r.onclick=()=>{clearInterval(t);day=1;s.value=1;draw();}
+draw();
+</script>
+</body></html>
